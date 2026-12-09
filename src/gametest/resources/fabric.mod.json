@@ -4,6 +4,10 @@
 	"version": "1.0.0",
 	"name": "Bloodmoon Game Tests",
 	"entrypoints": {
-		"fabric-gametest": ["br.tec.vico.bloodmoon.BloodmoonSpawnTests"]
+		"fabric-gametest": [
+			"br.tec.vico.bloodmoon.BloodmoonSpawnTests",
+			"br.tec.vico.bloodmoon.BloodmoonScheduleTests"
+		],
+		"fabric-client-gametest": ["br.tec.vico.bloodmoon.BloodmoonVisualsTest"]
 	}
 }

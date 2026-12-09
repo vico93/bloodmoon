@@ -16,16 +16,43 @@ import net.minecraft.world.entity.animal.nautilus.ZombieNautilusVariants;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.MoonPhase;
 
 public class BloodmoonSpawnTests {
 	private static final BlockPos CENTER = new BlockPos(3, 2, 3);
 
 	@GameTest
+	public void eventStateFollowsTimeSkips(GameTestHelper test) {
+		var level = test.getLevel();
+		long previousTime = level.getOverworldClockTime();
+		Boolean previousState = level.getAttached(Bloodmoon.ACTIVE);
+		Long previousWarning = level.getAttached(Bloodmoon.LAST_ANNOUNCED_NIGHT);
+		var everyNight = new BloodmoonSpawner(1);
+		try {
+			test.setTime(18000);
+			everyNight.tick(level);
+			test.assertTrue(level.hasAttached(Bloodmoon.ACTIVE), "Midnight should activate the event even without eligible players");
+			test.assertTrue(Long.valueOf(0).equals(level.getAttached(Bloodmoon.LAST_ANNOUNCED_NIGHT)), "Remember the selected night for the warning");
+			test.setTime(42000);
+			everyNight.tick(level);
+			test.assertTrue(Long.valueOf(1).equals(level.getAttached(Bloodmoon.LAST_ANNOUNCED_NIGHT)), "A direct skip to the next selected night still needs its own warning");
+			test.setTime(24000);
+			everyNight.tick(level);
+			test.assertTrue(!level.hasAttached(Bloodmoon.ACTIVE), "Skipping to dawn should clear the event");
+		} finally {
+			test.setTime(previousTime);
+			level.setAttached(Bloodmoon.ACTIVE, previousState);
+			level.setAttached(Bloodmoon.LAST_ANNOUNCED_NIGHT, previousWarning);
+		}
+		test.succeed();
+	}
+
+	@GameTest
 	public void landRosterAndNightWindow(GameTestHelper test) {
 		var everyNight = new BloodmoonSpawner(1);
-		test.assertTrue(!everyNight.isBloodmoon(5, 11999) && everyNight.isBloodmoon(5, 12000)
-				&& everyNight.isBloodmoon(5, 23999) && !everyNight.isBloodmoon(5, 24000), "Dusk to dawn only");
-		test.assertTrue(!new BloodmoonSpawner(0).isBloodmoon(5, 18000), "Zero chance disables the event");
+		test.assertTrue(!everyNight.isBloodmoon(5, 11999, MoonPhase.FULL_MOON) && everyNight.isBloodmoon(5, 12000, MoonPhase.FULL_MOON)
+				&& everyNight.isBloodmoon(5, 23999, MoonPhase.FULL_MOON) && !everyNight.isBloodmoon(5, 24000, MoonPhase.FULL_MOON), "Dusk to dawn only");
+		test.assertTrue(!new BloodmoonSpawner(0).isBloodmoon(5, 18000, MoonPhase.FULL_MOON), "Zero chance disables the event without other triggers");
 		var biomes = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
 		var desert = biomes.getOrThrow(Biomes.DESERT);
 		var plains = biomes.getOrThrow(Biomes.PLAINS);
