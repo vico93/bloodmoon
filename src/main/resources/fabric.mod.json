@@ -3,13 +3,13 @@
 	"id": "bloodmoon",
 	"version": "${version}",
 	"name": "Bloodmoon",
-	"description": "A from-scratch Fabric remake of the Bloodmoon lunar event.",
+	"description": "Remake of Lumien231's mod: Adds the Bloodmoon event from Terraria to Minecraft",
 	"authors": [
-		"YOUR_NAME"
+		"Vico"
 	],
 	"contact": {
-		"sources": "https://github.com/YOUR_NAME/bloodmoon",
-		"issues": "https://github.com/YOUR_NAME/bloodmoon/issues"
+		"sources": "https://github.com/vico93/bloodmoon",
+		"issues": "https://github.com/vico93/bloodmoon/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/bloodmoon/icon.png",
